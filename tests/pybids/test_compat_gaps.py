@@ -155,7 +155,7 @@ def test_query_required_sentinel(make_layout: LayoutFactory) -> None:
         subject="01",
         run=1,
         suffix="bold",
-        ses=Query.REQUIRED,  # ty: ignore[unresolved-attribute] -- the B4 gap
+        ses=Query.REQUIRED,  # ty: ignore[missing-attribute] -- the B4 gap
     )
     assert files == []
 
