@@ -114,6 +114,20 @@ def test_format_bids_path(path: str):
     assert parse_bids_entities(path2) == entities
 
 
+@pytest.mark.parametrize(
+    ("path", "datatype"),
+    [
+        ("sub-A01/data/sub-A01/dwi/sub-A01_dwi.nii.gz", "dwi"),
+        ("sub-A01/data/sub-A01/ses-1/dwi/sub-A01_ses-1_dwi.nii.gz", "dwi"),
+        ("sub-A01/data/sub-A01/ses-1/sub-A01_ses-1_scans.tsv", None),
+        ("sub-A01/meg/sub-A01_ses-1/sub-A01_ses-1_meg.fif", "meg"),
+    ],
+)
+def test_parse_datatype_from_closest_entity_dir(path: str, datatype: str | None):
+    """Entity-like directories above the dataset do not affect the datatype."""
+    assert parse_bids_entities(path).get("datatype") == datatype
+
+
 def test_get_root_entity_types_contains_subject(adapter: BIDSSchemaAdapter):
     """Subject is always a root entity."""
     roots = get_root_entity_types(adapter)
