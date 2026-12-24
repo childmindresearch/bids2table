@@ -34,7 +34,7 @@ _logger = setup_logger(__package__)
 
 @lru_cache
 def _build_datatype_pattern(adapter: BIDSSchemaAdapter) -> re.Pattern[str]:
-    """Build a regex matching one or more entity dirs followed by a datatype dir.
+    """Build a regex matching one or more entity dirs and the datatype dir, if any.
 
     The datatype is the first non-entity directory in a BIDS path, so the pattern
     matches entity dirs (e.g. sub-A01, ses-B02) then a datatype dir (e.g. func),
@@ -55,18 +55,18 @@ def _build_datatype_pattern(adapter: BIDSSchemaAdapter) -> re.Pattern[str]:
             alts.append(rf"{alt}[/\\]")
     if not alts:
         raise ValueError("No directory entities found in BIDS schema")
-    return re.compile(rf"(?:{'|'.join(alts)})+([a-z]+)[/\\]")
+    return re.compile(rf"(?<![^/\\])(?:{'|'.join(alts)})+(?:([a-z]+)[/\\])?")
 
 
 def _parse_bids_datatype(path: Path, adapter: BIDSSchemaAdapter) -> str | None:
     """Parse the BIDS datatype (first non-entity directory) from a file path.
 
-    Uses ``re.search`` so the pattern may appear anywhere in the path; returns
-    ``None`` if no datatype is found.
+    Uses the entity dirs closest to the file, since the dataset itself may be inside
+    a directory named like one (e.g. sub-A01); returns ``None`` if no datatype is found.
     """
     pattern = _build_datatype_pattern(adapter)
-    match = pattern.search(str(path))
-    return match.group(1) if match is not None else None
+    datatypes = pattern.findall(str(path))
+    return (datatypes[-1] or None) if datatypes else None
 
 
 def parse_bids_entities(
